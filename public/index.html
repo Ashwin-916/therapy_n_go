@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 AAC Therapy App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="screen">
+        <div class="login-card card">
+            <h1>🧠 AAC Therapy App</h1>
+            <p class="subtitle">Multilingual Assistive Communication</p>
+            <select id="role">
+                <option value="">Select Role</option>
+                <option value="therapist">Therapist</option>
+                <option value="user">User</option>
+            </select>
+            <button onclick="login()">Continue</button>
+        </div>
+    </div>
+
+    <!-- THERAPIST PANEL -->
+    <div id="therapistPanel" class="screen hidden">
+        <div class="app-container">
+            <div class="card">
+                <h2>👩‍⚕️ Therapist Panel</h2>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="showTherapistTab('patients')">👥 Patients</button>
+                    <button class="tab" onclick="showTherapistTab('aac')">📋 AAC Board</button>
+                    <button class="tab" onclick="showTherapistTab('schedule')">📅 Schedule</button>
+                    <button class="tab" onclick="showTherapistTab('worksheets')">📝 Worksheets</button>
+                </div>
+
+                <!-- PATIENTS TAB -->
+                <div id="patientsTab" class="tab-content">
+                    <h3>Patient Management</h3>
+                    
+                    <div class="patient-form">
+                        <h4>Add New Patient</h4>
+                        <input type="text" id="patientName" placeholder="Patient Name">
+                        <input type="text" id="patientDisease" placeholder="Disease/Condition (fever, cold, malaria, dengue, cough)">
+                        <textarea id="patientNotes" placeholder="Notes (Optional)" rows="3"></textarea>
+                        <button onclick="addPatient()" class="button-secondary">➕ Add Patient</button>
+                    </div>
+
+                    <div class="search-section">
+                        <h4>Search Patients</h4>
+                        <input type="text" id="searchPatient" placeholder="Search by name or ID" oninput="searchPatients()">
+                    </div>
+
+                    <div id="patientsList" class="patients-list"></div>
+                </div>
+
+                <!-- AAC BOARD TAB -->
+                <div id="aacTab" class="tab-content hidden">
+                    <h3>Create AAC Board</h3>
+                    
+                    <div class="section">
+                        <label>Select Patient</label>
+                        <select id="aacPatientSelect" onchange="updateUniqueIdForPatient()">
+                            <option value="">Select Patient</option>
+                        </select>
+                        <p class="info-text" id="aacPatientInfo"></p>
+                    </div>
+
+                    <div class="section">
+                        <label>Unique ID</label>
+                        <input type="text" id="uniqueId" readonly placeholder="Select patient to get ID">
+                    </div>
+
+                    <div class="section">
+                        <label>Default Language</label>
+                        <select id="therapistLanguage">
+                            <option value="ta">Tamil</option>
+                            <option value="hi">Hindi</option>
+                            <option value="te">Telugu</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+
+                    <select id="categorySelect" onchange="loadCategory()">
+                        <option value="">Select Category</option>
+                        <option value="food">Food</option>
+                        <option value="vehicles">Vehicles</option>
+                        <option value="sports">Sports</option>
+                        <option value="emotions">Emotions</option>
+                        <option value="time">Time</option>
+                        <option value="activities">Activities</option>
+                    </select>
+
+                    <div id="symbols" class="image-grid"></div>
+
+                    <h3>AAC Board Preview</h3>
+                    <div id="aacBoard" class="drop-zone"></div>
+
+                    <button onclick="publishBoard()">📤 Publish Board</button>
+                </div>
+
+                <!-- SCHEDULE TAB -->
+                <div id="scheduleTab" class="tab-content hidden">
+                    <h3>📅 Visual Schedule Builder</h3>
+                    
+                    <div class="section">
+                        <label>Select Patient</label>
+                        <select id="schedulePatientSelect" onchange="updateScheduleIdForPatient()">
+                            <option value="">Select Patient</option>
+                        </select>
+                        <p class="info-text" id="schedulePatientInfo"></p>
+                    </div>
+                    
+                    <input type="text" id="scheduleName" placeholder="Schedule Name (e.g., Morning Routine)">
+
+                    <select id="scheduleCategory" onchange="loadScheduleCategory()">
+                        <option value="">Select Category</option>
+                        <option value="food">Food</option>
+                        <option value="vehicles">Vehicles</option>
+                        <option value="sports">Sports</option>
+                        <option value="emotions">Emotions</option>
+                        <option value="time">Time</option>
+                        <option value="activities">Activities</option>
+                    </select>
+
+                    <div id="scheduleSymbols" class="image-grid"></div>
+
+                    <h3>Schedule Timeline</h3>
+                    <div id="scheduleTimeline" class="schedule-list"></div>
+
+                    <button onclick="saveSchedule()">💾 Save Schedule</button>
+                </div>
+
+                <!-- WORKSHEETS TAB -->
+                <div id="worksheetsTab" class="tab-content hidden">
+                    <h3>📝 Create Worksheet</h3>
+                    
+                    <div class="section">
+                        <label>Select Patient</label>
+                        <select id="worksheetPatientSelect" onchange="onWorksheetPatientChange()">
+                            <option value="">Select Patient</option>
+                        </select>
+                        <p class="info-text" id="worksheetPatientInfo"></p>
+                    </div>
+
+                    <div id="worksheetFormContainer"></div>
+                </div>
+
+                <button class="logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER PANEL -->
+    <div id="userPanel" class="screen hidden">
+        <div class="app-container">
+            <div class="card">
+                <h2>👤 User Panel</h2>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="showUserTab('board')">📋 AAC Board</button>
+                    <button class="tab" onclick="showUserTab('schedule')">📅 My Schedule</button>
+                    <button class="tab" onclick="showUserTab('worksheet')">📝 Worksheet</button>
+                </div>
+
+                <input type="text" id="userIdInput" placeholder="Enter your Unique ID">
+
+                <select id="userLanguage" onchange="changeUserLanguage()">
+                    <option value="ta">Tamil</option>
+                    <option value="hi">Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="en">English</option>
+                </select>
+
+                <!-- AAC BOARD TAB -->
+                <div id="userBoardTab" class="tab-content">
+                    <button class="button-secondary" onclick="loadUserBoard()">📥 Load Board</button>
+                    <div id="userCards" class="image-grid"></div>
+                </div>
+
+                <!-- SCHEDULE TAB -->
+                <div id="userScheduleTab" class="tab-content hidden">
+                    <button class="button-secondary" onclick="loadSchedule()">📥 Load Schedule</button>
+                    <button class="button-success hidden" id="playScheduleBtn" onclick="playSchedule()">▶️ Play Schedule</button>
+                    <div id="userSchedule" class="schedule-list"></div>
+                </div>
+
+                <!-- WORKSHEET TAB -->
+                <div id="userWorksheetTab" class="tab-content hidden">
+                    <button class="button-secondary" onclick="loadUserWorksheet()">📥 Load Worksheet</button>
+                    <div id="worksheetContainer"></div>
+                </div>
+
+                <button class="logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PATIENT DETAIL MODAL -->
+    <div id="patientModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closePatientModal()">&times;</span>
+            <h2 id="modalPatientName"></h2>
+            <div id="modalPatientDetails"></div>
+            
+            <h3>Patient's Resources</h3>
+            <div id="modalPatientBoards"></div>
+            
+            <div class="modal-actions">
+                <button onclick="editPatient()" class="button-secondary">✏️ Edit Patient</button>
+                <button onclick="deletePatient()" class="logout">🗑️ Delete Patient</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
